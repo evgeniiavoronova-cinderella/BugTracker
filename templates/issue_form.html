@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} — BugTracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">B</div><div class="logo-name">BugTracker <span>Admin</span></div></div>
+    <div class="menu-label">ГЛАВНОЕ МЕНЮ</div>
+    <a class="menu-item {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span class="menu-icon">⌂</span><span>Главная</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.users_list') }}"><span class="menu-icon">♙</span><span>Пользователи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('projects.') %}active{% endif %}" href="{{ url_for('projects.projects_list') }}"><span class="menu-icon">▦</span><span>Проекты</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('issues.') %}active{% endif %}" href="{{ url_for('issues.issues_list') }}"><span class="menu-icon">▤</span><span>Ошибки и задачи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('categories.') %}active{% endif %}" href="{{ url_for('categories.categories_list') }}"><span class="menu-icon">◇</span><span>Категории ошибок</span></a>
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}" href="{{ url_for('roles.roles_list') }}"><span class="menu-icon">♧</span><span>Уровни доступа</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.notifications_list') }}"><span class="menu-icon">♢</span><span>Уведомления</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.reports_dashboard') }}"><span class="menu-icon">▥</span><span>Отчётность</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('integrations.') %}active{% endif %}" href="{{ url_for('integrations.integrations_list') }}"><span class="menu-icon">⛓</span><span>Интеграции</span></a>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">{{ current_user.full_name[:1] if current_user.is_authenticated else 'A' }}</div>
+            <div>
+                <div class="profile-name">{{ current_user.full_name if current_user.is_authenticated else 'Администратор' }}</div>
+                <div class="profile-role">{{ current_user.role.name if current_user.is_authenticated and current_user.role else 'Администратор' }}</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </div>
+</aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <span>Панель администратора</span>
+
+            <div class="topbar-user">
+                <span>{{ current_user.full_name }}</span>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="primary-button">
+                        Выйти
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>{{ page_title }}</h1>
+                <p class="subtitle">
+                    Заполните информацию об ошибке или задаче
+                </p>
+            </div>
+        </div>
+
+        <section class="section-card issue-form-card">
+
+            {% if error %}
+                <div class="notice notice-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST" class="project-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="title">Название *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    maxlength="200"
+                    required
+                    value="{{ issue.title if issue else '' }}"
+                    placeholder="Например: Ошибка авторизации">
+
+                <label for="description">Описание</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Подробное описание">{{ issue.description if issue else '' }}</textarea>
+
+                <label for="project_id">Проект *</label>
+                <select id="project_id" name="project_id" required>
+                    <option value="">Выберите проект</option>
+
+                    {% for project in projects %}
+                        <option
+                            value="{{ project.id }}"
+                            {% if issue and issue.project_id == project.id %}selected{% endif %}>
+                            {{ project.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="type">Тип записи *</label>
+                <select id="type" name="type" required>
+                    <option value="">Выберите тип</option>
+                    <option value="Bug"
+                        {% if issue and issue.type == 'Bug' %}selected{% endif %}>
+                        Ошибка
+                    </option>
+                    <option value="Task"
+                        {% if issue and issue.type == 'Task' %}selected{% endif %}>
+                        Задача
+                    </option>
+                </select>
+
+                <label for="category_id">Категория ошибки</label>
+                <select id="category_id" name="category_id">
+                    <option value="">Без категории</option>
+
+                    {% for category in categories %}
+                        <option
+                            value="{{ category.id }}"
+                            {% if issue and issue.category_id == category.id %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="status">Статус *</label>
+                <select id="status" name="status" required>
+                    <option value="Open"
+                        {% if not issue or issue.status == 'Open' %}selected{% endif %}>
+                        Открыта
+                    </option>
+                    <option value="Pending"
+                        {% if issue and issue.status == 'Pending' %}selected{% endif %}>
+                        В ожидании
+                    </option>
+                    <option value="Solved"
+                        {% if issue and issue.status == 'Solved' %}selected{% endif %}>
+                        Решена
+                    </option>
+                    <option value="Closed"
+                        {% if issue and issue.status == 'Closed' %}selected{% endif %}>
+                        Закрыта
+                    </option>
+                    <option value="On Hold"
+                        {% if issue and issue.status == 'On Hold' %}selected{% endif %}>
+                        Приостановлена
+                    </option>
+                </select>
+
+                <label for="priority">Приоритет *</label>
+                <select id="priority" name="priority" required>
+                    <option value="Низкий"
+                        {% if issue and issue.priority == 'Низкий' %}selected{% endif %}>
+                        Низкий
+                    </option>
+                    <option value="Средний"
+                        {% if not issue or issue.priority == 'Средний' %}selected{% endif %}>
+                        Средний
+                    </option>
+                    <option value="Высокий"
+                        {% if issue and issue.priority == 'Высокий' %}selected{% endif %}>
+                        Высокий
+                    </option>
+                    <option value="Критический"
+                        {% if issue and issue.priority == 'Критический' %}selected{% endif %}>
+                        Критический
+                    </option>
+                </select>
+
+                <label for="assigned_to">Исполнитель</label>
+                <select id="assigned_to" name="assigned_to">
+                    <option value="">Не назначен</option>
+
+                    {% for user in users %}
+                        <option
+                            value="{{ user.id }}"
+                            {% if issue and issue.assigned_to == user.id %}selected{% endif %}>
+                            {{ user.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <div class="project-form-actions">
+
+                    <button type="submit" class="primary-button">
+                        Сохранить
+                    </button>
+
+                    <a href="{{ url_for('issues.issues_list') }}"
+                       class="cancel-button">
+                        Отмена
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% extends "base_module.html" %}
+{% block title %}Интеграции{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Интеграции</h1><p class="subtitle">Управление подключениями проектов к Git и CI/CD</p></div><a class="primary-button" href="{{ url_for('integrations.integration_add') }}">＋ Добавить интеграцию</a></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice notice-{{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>{% endfor %}{% endwith %}
+<div class="section-card">
+<form class="users-toolbar" method="get"><div class="users-filters">
+<input name="search" value="{{ search }}" placeholder="Поиск по проекту, сервису, ссылке">
+<select name="type"><option value="">Все типы</option><option value="Git" {% if integration_type == 'Git' %}selected{% endif %}>Git</option><option value="CI/CD" {% if integration_type == 'CI/CD' %}selected{% endif %}>CI/CD</option></select>
+<select name="active"><option value="">Любой статус</option><option value="yes" {% if active == 'yes' %}selected{% endif %}>Активные</option><option value="no" {% if active == 'no' %}selected{% endif %}>Неактивные</option></select>
+<button class="filter-button">Применить</button><a class="reset-button" href="{{ url_for('integrations.integrations_list') }}">Сбросить</a>
+</div></form>
+<div class="table-wrap"><table><thead><tr><th>Проект</th><th>Тип</th><th>Сервис</th><th>Репозиторий</th><th>Статус</th><th>Действия</th></tr></thead><tbody>
+{% for item, project_name in integrations %}<tr><td>{{ project_name }}</td><td>{{ item.integration_type }}</td><td>{{ item.service_name }}</td><td>{% if item.repository_url %}<a class="repository-link" href="{{ item.repository_url }}" target="_blank" rel="noopener noreferrer">Открыть</a>{% else %}—{% endif %}</td><td><span class="status {{ 'status-solved' if item.is_active else 'status-closed' }}">{{ 'Активна' if item.is_active else 'Неактивна' }}</span></td><td><div class="action-buttons"><a class="action-button edit-button" href="{{ url_for('integrations.integration_edit', integration_id=item.id) }}">Изменить</a><form method="post" action="{{ url_for('integrations.integration_delete', integration_id=item.id) }}" onsubmit="return confirm('Удалить интеграцию?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="action-button delete-button">Удалить</button></form></div></td></tr>
+{% else %}<tr><td colspan="6" class="empty-table">Интеграции не найдены.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "_pagination.html" %}
+</div>
+{% endblock %}

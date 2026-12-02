@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование пользователя — BugTracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">B</div><div class="logo-name">BugTracker <span>Admin</span></div></div>
+    <div class="menu-label">ГЛАВНОЕ МЕНЮ</div>
+    <a class="menu-item {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span class="menu-icon">⌂</span><span>Главная</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.users_list') }}"><span class="menu-icon">♙</span><span>Пользователи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('projects.') %}active{% endif %}" href="{{ url_for('projects.projects_list') }}"><span class="menu-icon">▦</span><span>Проекты</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('issues.') %}active{% endif %}" href="{{ url_for('issues.issues_list') }}"><span class="menu-icon">▤</span><span>Ошибки и задачи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('categories.') %}active{% endif %}" href="{{ url_for('categories.categories_list') }}"><span class="menu-icon">◇</span><span>Категории ошибок</span></a>
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}" href="{{ url_for('roles.roles_list') }}"><span class="menu-icon">♧</span><span>Уровни доступа</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.notifications_list') }}"><span class="menu-icon">♢</span><span>Уведомления</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.reports_dashboard') }}"><span class="menu-icon">▥</span><span>Отчётность</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('integrations.') %}active{% endif %}" href="{{ url_for('integrations.integrations_list') }}"><span class="menu-icon">⛓</span><span>Интеграции</span></a>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">{{ current_user.full_name[:1] if current_user.is_authenticated else 'A' }}</div>
+            <div>
+                <div class="profile-name">{{ current_user.full_name if current_user.is_authenticated else 'Администратор' }}</div>
+                <div class="profile-role">{{ current_user.role.name if current_user.is_authenticated and current_user.role else 'Администратор' }}</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </div>
+</aside>
+
+    <main class="main">
+        <div class="topbar">
+            <span>Панель администратора</span>
+        </div>
+
+        <div class="page-heading">
+            <h1>Редактирование пользователя</h1>
+            <p>Изменение данных учётной записи</p>
+        </div>
+
+        <section class="section-card">
+            {% if error %}
+                <p style="color: #dc3545;">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div style="margin-bottom: 18px;">
+                    <label for="full_name">ФИО</label>
+                    <input type="text" id="full_name" name="full_name"
+                           value="{{ request.form.get('full_name', user.full_name) }}"
+                           required style="display:block; width:100%; padding:10px; margin-top:6px;">
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label for="email">Электронная почта</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ request.form.get('email', user.email) }}"
+                           required style="display:block; width:100%; padding:10px; margin-top:6px;">
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label for="role_id">Уровень доступа</label>
+                    <select id="role_id" name="role_id" required
+                            style="display:block; width:100%; padding:10px; margin-top:6px;">
+                        {% for role in roles %}
+                            <option value="{{ role.id }}"
+                                {% if request.form.get('role_id', user.role_id|string) == role.id|string %}selected{% endif %}>
+                                {{ role.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <label for="is_active">Статус учётной записи</label>
+                    <select id="is_active" name="is_active"
+                            style="display:block; width:100%; padding:10px; margin-top:6px;">
+                        <option value="1"
+                            {% if request.form.get('is_active', '1' if user.is_active else '0') == '1' %}selected{% endif %}>
+                            Активна
+                        </option>
+                        <option value="0"
+                            {% if request.form.get('is_active', '1' if user.is_active else '0') == '0' %}selected{% endif %}>
+                            Неактивна
+                        </option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">Сохранить изменения</button>
+                <a href="{{ url_for('users.users_list') }}" style="margin-left: 12px;">Отмена</a>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

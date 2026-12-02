@@ -1,0 +1,16 @@
+{% extends "base_module.html" %}
+{% block title %}Новое уведомление{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Новое уведомление</h1><p class="subtitle">Отправка сообщения выбранному пользователю</p></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice notice-error">{{ message }}</div>{% endfor %}{% endwith %}
+<div class="section-card notification-form-card">
+<form class="project-form" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="user_id">Получатель</label>
+  <select id="user_id" name="user_id" required><option value="">Выберите пользователя</option>{% for user in users %}<option value="{{ user.id }}" {% if request.form.get('user_id')|int == user.id %}selected{% endif %}>{{ user.full_name }} ({{ user.email }})</option>{% endfor %}</select>
+  <label for="message">Текст уведомления</label>
+  <textarea id="message" name="message" rows="5" maxlength="2000" required>{{ request.form.get('message', '') }}</textarea>
+  <div class="project-form-actions"><button class="primary-button" type="submit">Создать</button><a class="cancel-button" href="{{ url_for('notifications.notifications_list') }}">Отмена</a></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base_module.html" %}
+{% block title %}Отчётность{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Отчётность</h1><p class="subtitle">Сводная аналитика по ошибкам и задачам</p></div></div>
+<div class="stats report-stats">
+  <div class="card"><div class="stat-top">Всего записей</div><div class="stat-number">{{ report.summary.total }}</div></div>
+  <div class="card"><div class="stat-top">Открытые</div><div class="stat-number">{{ report.summary.open }}</div></div>
+  <div class="card"><div class="stat-top">На рассмотрении</div><div class="stat-number">{{ report.summary.pending }}</div></div>
+  <div class="card"><div class="stat-top">Решённые и закрытые</div><div class="stat-number">{{ report.summary.solved + report.summary.closed }}</div></div>
+</div>
+<div class="report-grid">
+  <section class="section-card"><div class="section-heading"><h2>По статусам</h2></div><div class="report-bars">{% for label, count in report.by_status %}<div class="report-bar-row"><span>{{ label }}</span><div class="report-track"><div class="report-fill" style="width: {{ (count / report.summary.total * 100) if report.summary.total else 0 }}%"></div></div><strong>{{ count }}</strong></div>{% else %}<p class="subtitle">Нет данных.</p>{% endfor %}</div></section>
+  <section class="section-card"><div class="section-heading"><h2>По приоритетам</h2></div><div class="report-bars">{% for label, count in report.by_priority %}<div class="report-bar-row"><span>{{ label }}</span><div class="report-track"><div class="report-fill" style="width: {{ (count / report.summary.total * 100) if report.summary.total else 0 }}%"></div></div><strong>{{ count }}</strong></div>{% else %}<p class="subtitle">Нет данных.</p>{% endfor %}</div></section>
+  <section class="section-card"><div class="section-heading"><h2>По проектам</h2></div><div class="table-wrap"><table><thead><tr><th>Проект</th><th>Количество</th></tr></thead><tbody>{% for label, count in report.by_project %}<tr><td>{{ label }}</td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="section-card"><div class="section-heading"><h2>По исполнителям</h2></div><div class="table-wrap"><table><thead><tr><th>Исполнитель</th><th>Количество</th></tr></thead><tbody>{% for label, count in report.by_assignee %}<tr><td>{{ label or 'Не назначен' }}</td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">Нет данных.</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<p class="report-footnote">Данные формируются непосредственно из таблицы ошибок и задач. Обновите страницу, чтобы получить актуальные показатели.</p>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BugTracker Admin{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">B</div><div class="logo-name">BugTracker <span>Admin</span></div></div>
+    <div class="menu-label">ГЛАВНОЕ МЕНЮ</div>
+    <a class="menu-item {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span class="menu-icon">⌂</span><span>Главная</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.users_list') }}"><span class="menu-icon">♙</span><span>Пользователи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('projects.') %}active{% endif %}" href="{{ url_for('projects.projects_list') }}"><span class="menu-icon">▦</span><span>Проекты</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('issues.') %}active{% endif %}" href="{{ url_for('issues.issues_list') }}"><span class="menu-icon">▤</span><span>Ошибки и задачи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('categories.') %}active{% endif %}" href="{{ url_for('categories.categories_list') }}"><span class="menu-icon">◇</span><span>Категории ошибок</span></a>
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}" href="{{ url_for('roles.roles_list') }}"><span class="menu-icon">♧</span><span>Уровни доступа</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.notifications_list') }}"><span class="menu-icon">♢</span><span>Уведомления</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.reports_dashboard') }}"><span class="menu-icon">▥</span><span>Отчётность</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('integrations.') %}active{% endif %}" href="{{ url_for('integrations.integrations_list') }}"><span class="menu-icon">⛓</span><span>Интеграции</span></a>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">{{ current_user.full_name[:1] if current_user.is_authenticated else 'A' }}</div>
+            <div>
+                <div class="profile-name">{{ current_user.full_name if current_user.is_authenticated else 'Администратор' }}</div>
+                <div class="profile-role">{{ current_user.role.name if current_user.is_authenticated and current_user.role else 'Администратор' }}</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </div>
+</aside>
+  <main class="main">
+    <div class="topbar"><div class="breadcrumb">Панель управления / <strong>{% block breadcrumb %}Раздел{% endblock %}</strong></div></div>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

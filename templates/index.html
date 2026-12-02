@@ -1,1 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная — BugTracker Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
 
+<div class="layout">
+
+    <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">B</div><div class="logo-name">BugTracker <span>Admin</span></div></div>
+    <div class="menu-label">ГЛАВНОЕ МЕНЮ</div>
+    <a class="menu-item {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span class="menu-icon">⌂</span><span>Главная</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.users_list') }}"><span class="menu-icon">♙</span><span>Пользователи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('projects.') %}active{% endif %}" href="{{ url_for('projects.projects_list') }}"><span class="menu-icon">▦</span><span>Проекты</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('issues.') %}active{% endif %}" href="{{ url_for('issues.issues_list') }}"><span class="menu-icon">▤</span><span>Ошибки и задачи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('categories.') %}active{% endif %}" href="{{ url_for('categories.categories_list') }}"><span class="menu-icon">◇</span><span>Категории ошибок</span></a>
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}" href="{{ url_for('roles.roles_list') }}"><span class="menu-icon">♧</span><span>Уровни доступа</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.notifications_list') }}"><span class="menu-icon">♢</span><span>Уведомления</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.reports_dashboard') }}"><span class="menu-icon">▥</span><span>Отчётность</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('integrations.') %}active{% endif %}" href="{{ url_for('integrations.integrations_list') }}"><span class="menu-icon">⛓</span><span>Интеграции</span></a>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">{{ current_user.full_name[:1] if current_user.is_authenticated else 'A' }}</div>
+            <div>
+                <div class="profile-name">{{ current_user.full_name if current_user.is_authenticated else 'Администратор' }}</div>
+                <div class="profile-role">{{ current_user.role.name if current_user.is_authenticated and current_user.role else 'Администратор' }}</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </div>
+</aside>
+
+    <main class="main">
+
+        <div class="topbar">
+            <div class="breadcrumb">
+                Главная / <strong>Обзор системы</strong>
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-button" title="Уведомления">♧</button>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+                    <button type="submit" class="primary-button">
+                        Выйти
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>Панель управления</h1>
+                <p class="subtitle">Обзор состояния системы BugTracker</p>
+            </div>
+        </div>
+
+        <section class="stats">
+
+            <div class="card">
+                <div class="stat-top">
+                    <span>Всего пользователей</span>
+                    <div class="stat-icon purple">♙</div>
+                </div>
+                <div class="stat-number">0</div>
+                <div class="stat-note">Учётные записи системы</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-top">
+                    <span>Проекты</span>
+                    <div class="stat-icon blue">▣</div>
+                </div>
+                <div class="stat-number">0</div>
+                <div class="stat-note">Зарегистрированные проекты</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-top">
+                    <span>Открытые ошибки</span>
+                    <div class="stat-icon orange">⚑</div>
+                </div>
+                <div class="stat-number">0</div>
+                <div class="stat-note">Требуют обработки</div>
+            </div>
+
+            <div class="card">
+                <div class="stat-top">
+                    <span>Решённые задачи</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+                <div class="stat-number">0</div>
+                <div class="stat-note">Успешно завершённые</div>
+            </div>
+
+        </section>
+
+        <section class="content-grid">
+
+            <div class="section-card">
+                <div class="section-heading">
+                    <h2>Последние ошибки и задачи</h2>
+                    <a href="{{ url_for('issues.issues_list') }}" class="small-link">Все записи</a>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Тип</th>
+                                <th>Статус</th>
+                                <th>Приоритет</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="4">Записи пока отсутствуют</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-heading">
+                    <h2>Состояние системы</h2>
+                </div>
+
+                <div class="task-list">
+                    <div class="task-row">
+                        <div>
+                            <div class="task-name">Пользователи</div>
+                            <div class="task-desc">Управление учётными записями</div>
+                        </div>
+                        <div class="task-value">0</div>
+                    </div>
+
+                    <div class="task-row">
+                        <div>
+                            <div class="task-name">Проекты</div>
+                            <div class="task-desc">Проекты разработки</div>
+                        </div>
+                        <div class="task-value">0</div>
+                    </div>
+
+                    <div class="task-row">
+                        <div>
+                            <div class="task-name">Уведомления</div>
+                            <div class="task-desc">Системные сообщения</div>
+                        </div>
+                        <div class="task-value">0</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="section-card">
+            <div class="section-heading">
+                <h2>Последняя активность</h2>
+            </div>
+
+            <div class="activity">
+                <div class="activity-dot"></div>
+                <div class="activity-text">
+                    Система BugTracker Admin запущена.
+                    <span>Главная панель управления</span>
+                </div>
+            </div>
+
+            <div class="activity">
+                <div class="activity-dot"></div>
+                <div class="activity-text">
+                    Подключение к базе данных настроено.
+                    <span>MySQL — bugtracker_db</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

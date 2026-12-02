@@ -1,0 +1,15 @@
+{% extends "base_module.html" %}
+{% block title %}{{ 'Редактирование интеграции' if integration else 'Новая интеграция' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{{ 'Редактирование интеграции' if integration else 'Новая интеграция' }}</h1><p class="subtitle">Параметры подключения</p></div></div>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="notice notice-error">{{ message }}</div>{% endfor %}{% endwith %}
+<div class="section-card integration-form-card"><form class="project-form" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="project_id">Проект</label><select id="project_id" name="project_id" required><option value="">Выберите проект</option>{% for project in projects %}<option value="{{ project.id }}" {% if (integration and integration.project_id == project.id) or request.form.get('project_id')|int == project.id %}selected{% endif %}>{{ project.name }}</option>{% endfor %}</select>
+<label for="integration_type">Тип интеграции</label><select id="integration_type" name="integration_type" required><option value="">Выберите тип</option><option value="Git" {% if integration and integration.integration_type == 'Git' or request.form.get('integration_type') == 'Git' %}selected{% endif %}>Git</option><option value="CI/CD" {% if integration and integration.integration_type == 'CI/CD' or request.form.get('integration_type') == 'CI/CD' %}selected{% endif %}>CI/CD</option></select>
+<label for="service_name">Название сервиса</label><input id="service_name" name="service_name" maxlength="100" required value="{{ request.form.get('service_name', integration.service_name if integration else '') }}" placeholder="Например, GitLab, GitHub Actions">
+<label for="repository_url">Ссылка на репозиторий / сервис</label><input id="repository_url" name="repository_url" maxlength="500" type="url" value="{{ request.form.get('repository_url', integration.repository_url if integration else '') }}" placeholder="https://...">
+<label class="checkbox-label"><input type="checkbox" name="is_active" {% if (integration and integration.is_active) or (not integration and request.method == 'GET') or request.form.get('is_active') == 'on' %}checked{% endif %}> Интеграция активна</label>
+<div class="project-form-actions"><button class="primary-button" type="submit">Сохранить</button><a class="cancel-button" href="{{ url_for('integrations.integrations_list') }}">Отмена</a></div>
+</form></div>
+{% endblock %}

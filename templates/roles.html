@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уровни доступа — BugTracker Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+    <div class="logo"><div class="logo-icon">B</div><div class="logo-name">BugTracker <span>Admin</span></div></div>
+    <div class="menu-label">ГЛАВНОЕ МЕНЮ</div>
+    <a class="menu-item {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}"><span class="menu-icon">⌂</span><span>Главная</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}" href="{{ url_for('users.users_list') }}"><span class="menu-icon">♙</span><span>Пользователи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('projects.') %}active{% endif %}" href="{{ url_for('projects.projects_list') }}"><span class="menu-icon">▦</span><span>Проекты</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('issues.') %}active{% endif %}" href="{{ url_for('issues.issues_list') }}"><span class="menu-icon">▤</span><span>Ошибки и задачи</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('categories.') %}active{% endif %}" href="{{ url_for('categories.categories_list') }}"><span class="menu-icon">◇</span><span>Категории ошибок</span></a>
+    <div class="menu-label">УПРАВЛЕНИЕ</div>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('roles.') %}active{% endif %}" href="{{ url_for('roles.roles_list') }}"><span class="menu-icon">♧</span><span>Уровни доступа</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('notifications.') %}active{% endif %}" href="{{ url_for('notifications.notifications_list') }}"><span class="menu-icon">♢</span><span>Уведомления</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.reports_dashboard') }}"><span class="menu-icon">▥</span><span>Отчётность</span></a>
+    <a class="menu-item {% if request.endpoint and request.endpoint.startswith('integrations.') %}active{% endif %}" href="{{ url_for('integrations.integrations_list') }}"><span class="menu-icon">⛓</span><span>Интеграции</span></a>
+    <div class="sidebar-bottom">
+        <div class="profile">
+            <div class="avatar">{{ current_user.full_name[:1] if current_user.is_authenticated else 'A' }}</div>
+            <div>
+                <div class="profile-name">{{ current_user.full_name if current_user.is_authenticated else 'Администратор' }}</div>
+                <div class="profile-role">{{ current_user.role.name if current_user.is_authenticated and current_user.role else 'Администратор' }}</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </div>
+</aside>
+
+    <main class="main">
+        <div class="topbar">
+            <div class="breadcrumb">Управление / <strong>Уровни доступа</strong></div>
+            <div class="topbar-user">
+                <span>{{ current_user.full_name }}</span>
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="cancel-button">Выйти</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="page-heading">
+            <div>
+                <h1>Уровни доступа</h1>
+                <p class="subtitle">Управление ролями пользователей и их назначением.</p>
+            </div>
+            <a href="{{ url_for('roles.create_role') }}" class="primary-button role-add-button">+ Добавить уровень доступа</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="notice notice-{{ 'error' if category == 'error' else category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="section-card">
+            <div class="users-toolbar">
+                <form method="GET" action="{{ url_for('roles.roles_list') }}" class="users-filters">
+                    <input type="text" name="q" value="{{ search }}" placeholder="Поиск по названию или описанию">
+                    <button type="submit" class="filter-button">Найти</button>
+                    {% if search %}
+                        <a href="{{ url_for('roles.roles_list') }}" class="reset-button">Сбросить</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table class="users-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Уровень доступа</th>
+                        <th>Описание</th>
+                        <th>Пользователей</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for role in roles %}
+                        <tr>
+                            <td>{{ role.id }}</td>
+                            <td>{{ role.name }}</td>
+                            <td class="project-description">{{ role.description or '—' }}</td>
+                            <td>{{ role.users|length }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('roles.edit_role', role_id=role.id) }}" class="action-button edit-button">Изменить</a>
+                                    {% if role.name != 'Администратор' %}
+                                        <form method="POST" action="{{ url_for('roles.delete_role', role_id=role.id) }}"
+                                              onsubmit="return confirm('Удалить уровень доступа «{{ role.name }}»?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="action-button delete-button">Удалить</button>
+                                        </form>
+                                    {% else %}
+                                        <span class="role-protected">Системная роль</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="empty-table">Уровни доступа не найдены.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagination.pages > 1 %}
+                <div class="pagination">
+                    {% if pagination.has_prev %}
+                        <a href="{{ url_for('roles.roles_list', page=pagination.prev_num, q=search) }}">Назад</a>
+                    {% endif %}
+                    {% for page_num in pagination.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == pagination.page %}
+                                <span class="current-page">{{ page_num }}</span>
+                            {% else %}
+                                <a href="{{ url_for('roles.roles_list', page=page_num, q=search) }}">{{ page_num }}</a>
+                            {% endif %}
+                        {% else %}
+                            <span>…</span>
+                        {% endif %}
+                    {% endfor %}
+                    {% if pagination.has_next %}
+                        <a href="{{ url_for('roles.roles_list', page=pagination.next_num, q=search) }}">Далее</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="pagination-info">Всего уровней доступа: {{ pagination.total }}</div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
